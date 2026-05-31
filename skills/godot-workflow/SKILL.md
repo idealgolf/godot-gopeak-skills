@@ -7,6 +7,15 @@ description: Use when working interactively with a Godot 4.x project through the
 
 You are coordinating work in a Godot 4.x project through the GoPeak MCP server. GoPeak exposes the engine through tools in the `mcp__godot__*` namespace, plus dynamic groups (screenshots, input injection, DAP, etc.) that load on demand. This skill maps your intent to the right tool surface and keeps you honest about evidence.
 
+## Docs lookup policy
+
+GoPeak gives you live introspection — use it before relying on memory:
+
+1. **API signatures, properties, inheritance**: `mcp__godot__class-info` or `class-query`. Reflects the user's actual engine. Zero drift.
+2. **Engine version sanity-check**: `mcp__godot__editor-version` returns the exact version (e.g. `4.6.3.stable.official.7d41c59c4`). Gate version-sensitive advice (TileMapLayer, Parallax2D, IK modifiers, Jolt, etc.) on this.
+3. **Prose / tutorials**: `WebFetch` `https://docs.godotengine.org/en/stable/...` for guides and examples ClassDB doesn't include.
+4. **Optional MCP**: [`james2doyle/godot-docs-mcp`](https://github.com/james2doyle/godot-docs-mcp) hosted server adds full-text doc search if registered.
+
 ## Prerequisites
 
 Before assuming anything, confirm the environment:
@@ -165,6 +174,24 @@ mcp__godot__runtime-screenshot   # call it
 ```
 mcp__godot__signal-connect scenePath=... fromNodePath="Area" signalName="body_entered" toNodePath="." method="_on_body_entered"
 ```
+
+### Gate advice on Godot version
+
+```
+mcp__godot__editor-version
+# returns e.g. "4.6.3.stable.official.7d41c59c4"
+```
+
+Use the version string to choose appropriate APIs:
+
+| Version | What unlocks |
+|---|---|
+| 4.2+ | `AnimationMixer` base class for `AnimationPlayer`/`AnimationTree` |
+| 4.3+ | `TileMapLayer` (replaces deprecated `TileMap`), `Parallax2D` (replaces `ParallaxBackground`/`ParallaxLayer`) |
+| 4.4+ | `.uid` companion files, `@export_tool_button` inspector buttons |
+| 4.6+ | Jolt as default 3D physics, `IKModifier3D` with TwoBoneIK/FABRIK/CCDIK solvers, SSR rewrite, glow pre-tonemap |
+
+If the user is on an older 4.x, recommend the older API rather than the newest one — or, if the older API is awkward, recommend an upgrade (4.x is largely backwards-compatible). Don't silently suggest 4.6-only APIs to a 4.3 user.
 
 ### Diagnose a "script broken" report
 

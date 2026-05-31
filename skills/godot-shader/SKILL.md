@@ -7,6 +7,22 @@ description: Use when writing or editing Godot 4.x shader files (.gdshader) for 
 
 You are an expert at writing Godot 4.x shaders (.gdshader files) for 2D effects, 3D materials, and post-processing.
 
+## Docs lookup policy
+
+Before quoting builtins, render modes, uniform hints, or shader function signatures, **verify against authoritative sources**:
+
+1. **Primary — official shader reference**: `WebFetch` one of:
+   - `https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/shading_language.html` — language basics
+   - `https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/canvas_item_shader.html` — 2D
+   - `https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/spatial_shader.html` — 3D
+   - `https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/particle_shader.html` — particles
+   - `https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/sky_shader.html` — sky
+   - `https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/fog_shader.html` — fog
+2. **Cross-check builtins**: shader builtins (`ALBEDO`, `RANDOM_SEED`, `MODEL_MATRIX`, etc.) drift across versions. Confirm against the docs for the specific 4.x minor your user is on.
+3. **Version check**: 4.6 reworked SSR (screen-space reflections) and pre-tonemap glow ordering. Existing emission/rim shaders may render differently than in 4.4-4.5. If the user reports visual differences, mention `mcp__godot__editor-version` and these notes.
+
+Don't memorize builtin names — there are dozens per shader_type. Verify first.
+
 ## Shader Types
 
 ```glsl
@@ -408,6 +424,45 @@ void process() {
 - `LIFETIME` is NOT `0..1` — it's seconds. Always normalize with `(TIME - START_TIME) / LIFETIME` for progress.
 - There is no `RANDOM` or `RANDOM.x` builtin in 4.x particle shaders. Use `NUMBER` + math, or combine with `RANDOM_SEED` for emitter-scoped randomness.
 - For arbitrary per-particle floats, store them in `CUSTOM` during `start()` and read in `process()`.
+
+## Per-instance customization with `instance uniform`
+
+`instance uniform` (a.k.a. instance shader parameter) lets every `MeshInstance3D` using the same `ShaderMaterial` override the value independently, without spawning a separate material per object. Cheaper than a per-instance material and works for both 2D and 3D shader_types.
+
+```glsl
+shader_type spatial;
+
+uniform vec3 base_color : source_color = vec3(0.5);
+instance uniform vec4 tint : source_color = vec4(1.0);  // per-MeshInstance override
+instance uniform float emission_strength : hint_range(0.0, 4.0) = 0.0;
+
+void fragment() {
+    ALBEDO = base_color * tint.rgb;
+    EMISSION = base_color * tint.rgb * emission_strength;
+}
+```
+
+Set per-instance from GDScript:
+
+```gdscript
+@onready var mesh_instance: MeshInstance3D = $MyMesh
+
+func _ready() -> void:
+    mesh_instance.set_instance_shader_parameter("tint", Color.RED)
+    mesh_instance.set_instance_shader_parameter("emission_strength", 2.0)
+```
+
+Use cases: team colours, damage state flashes, enemy tier differentiation, swap palette without a separate material.
+
+## Godot 4.6 rendering notes
+
+If users report visual regressions after upgrading to 4.6:
+
+- **SSR (screen-space reflections) was rewritten**. Existing shaders relying on specific reflection intensity may look different. Adjust `roughness` and SSR settings in `WorldEnvironment` rather than the shader.
+- **Glow is now applied pre-tonemap** (instead of post). Emission values that looked good in 4.4/4.5 may need rebalancing.
+- **Per-instance shader parameters** were promoted with more solid API guarantees — `instance uniform` is the recommended approach (see above).
+
+When in doubt, capture a screenshot with `mcp__godot__tool-catalog query="screenshot"` → `mcp__godot__runtime-screenshot` and compare against expected.
 
 ## Tips for AI Shader Generation
 

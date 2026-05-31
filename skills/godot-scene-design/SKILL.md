@@ -7,6 +7,16 @@ description: Use when creating or editing Godot 4.x scene files (.tscn), designi
 
 You are an expert at designing and creating Godot 4.x scenes (.tscn files), node hierarchies, and level layouts.
 
+## Docs lookup policy
+
+Before recommending a node type, choosing a property, or quoting TSCN syntax, **verify against authoritative sources**:
+
+1. **Primary — live ClassDB**: call `mcp__godot__class-info` (or `class-query`) with the node class. Reflects the user's actual engine — zero drift, offline.
+2. **Secondary — official docs**: `WebFetch` `https://docs.godotengine.org/en/stable/classes/class_<lowercase_class>.html` for inheritance, signals, methods. Use `/en/4.6/` etc. when the project pins a version.
+3. **Optional — full-text MCP**: [`james2doyle/godot-docs-mcp`](https://github.com/james2doyle/godot-docs-mcp) for tutorials and cross-class concepts.
+
+For version-sensitive choices (TileMapLayer vs TileMap, Parallax2D vs ParallaxBackground), call `mcp__godot__editor-version` first and gate accordingly.
+
 ## Scene File Format (TSCN)
 
 Godot uses a text-based scene format that's highly readable and AI-friendly.
@@ -290,6 +300,19 @@ libraries = {
 "": SubResource("AnimationLibrary_abc")
 }
 ```
+
+## Godot 4.6 highlights
+
+Features and defaults worth remembering when authoring scenes for current projects:
+
+- **Jolt is the default 3D physics engine** for new projects in 4.6. Behaviour of `RigidBody3D`, `CharacterBody3D`, and `Area3D` may differ subtly from older Godot Physics; if a user reports unexpected collision behaviour after upgrading, check `project.godot` → `[physics] 3d/physics_engine`.
+- **`IKModifier3D` and solvers** (`TwoBoneIK`, `FABRIK`, `CCDIK`) ship in 4.6 for procedural skeletal animation — useful for foot placement, look-at targets, weapon aim, and tail/limb posing without baking new animations. They live under `Skeleton3D`.
+- **`.uid` companion files** (since 4.4) are auto-generated next to scenes and scripts; commit them to git for stable cross-references. Don't hand-edit.
+- **`AnimationMixer` is the base class** (4.2+) for both `AnimationPlayer` and `AnimationTree` — see `godot-code-gen` skill for the shared API surface.
+- **`TileMapLayer` over `TileMap`** (4.3+); **`Parallax2D` over `ParallaxBackground`/`ParallaxLayer`** (4.3+); **`Marker3D`** has long replaced the removed `Position3D`.
+- **`uid="uid://..."` on `.tscn`** is optional but recommended; the editor inserts it automatically.
+
+When advising a user, gate version-sensitive recommendations on `mcp__godot__editor-version`.
 
 ## Tips for AI Scene Generation
 

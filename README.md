@@ -74,6 +74,32 @@ claude plugin update godot-gopeak-skills
 For local installs, just `git pull` in the repo directory — Claude Code picks
 up changes on next `/reload-skills`.
 
+## Optional add-ons
+
+These are not required, but pair well with this pack:
+
+### Full-text docs search (recommended for serious work)
+
+[`james2doyle/godot-docs-mcp`](https://github.com/james2doyle/godot-docs-mcp) — a
+hosted MCP server that exposes Godot docs through full-text search. Supports
+multi-version queries (`stable`, `4.6`, `4.5`, `4.4`, `4.3`). MIT-licensed,
+zero install on your side — just register the remote endpoint:
+
+```bash
+claude mcp add godot-docs --transport http https://godot-docs-mcp.j2d.workers.dev/mcp
+```
+
+Once registered, the skills will reach for `search_docs` when ClassDB doesn't
+have the answer (this is documented in the "Docs lookup policy" section of
+each skill).
+
+### Live introspection (already required)
+
+This pack assumes you have [`GoPeak`](https://github.com/HaD0Yun/Gopeak-godot-mcp)
+installed and the editor bridge connected. ClassDB introspection
+(`mcp__godot__class-info`, `class-query`) is the primary line of defence
+against API drift — see Prerequisites above.
+
 ## Contributing
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for the conventions used (YAML

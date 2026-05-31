@@ -7,6 +7,16 @@ description: Use when writing or editing GDScript (.gd) files in Godot 4.x proje
 
 You are an expert Godot 4.x game developer. When generating GDScript code, follow these patterns and best practices.
 
+## Docs lookup policy
+
+Before quoting an API signature, parameter type, property name, or method behaviour, **verify against authoritative sources** — don't rely on memory of training data:
+
+1. **Primary — live ClassDB**: call `mcp__godot__class-info` (or `class-query`) with the relevant class name. Reflects the engine the user actually has — zero drift risk, works offline.
+2. **Secondary — official docs**: `WebFetch` `https://docs.godotengine.org/en/stable/classes/class_<lowercase_class>.html` for prose, examples, and parameter descriptions. Use `/en/4.6/`, `/en/4.5/`, etc. if the project is pinned.
+3. **Optional — full-text docs MCP**: if the user has the [`james2doyle/godot-docs-mcp`](https://github.com/james2doyle/godot-docs-mcp) hosted server registered, search via its `search_docs` tool for tutorials and cross-cutting concepts.
+
+If a lookup fails or returns conflicting info: ask the user, don't guess.
+
 ## GDScript 4.x Syntax
 
 ### Type Hints (Always Use)
@@ -247,6 +257,48 @@ func resume() -> void:
 func add_score(points: int) -> void:
     score += points
 ```
+
+#### AnimationMixer base class (4.2+)
+
+In Godot 4.2+, both `AnimationPlayer` and `AnimationTree` inherit from `AnimationMixer`. Shared API on the base:
+
+```gdscript
+# Common across AnimationPlayer and AnimationTree
+animation_mixer.active = true
+animation_mixer.play("walk")                            # AnimationPlayer specific (current_animation)
+animation_mixer.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+animation_mixer.audio_max_polyphony = 8
+
+# Signals defined on AnimationMixer (work for both player and tree)
+animation_mixer.animation_finished.connect(_on_anim_done)
+animation_mixer.animation_started.connect(_on_anim_start)
+animation_mixer.animation_libraries_updated.connect(_on_libs_changed)
+
+# Library management is mixer-level:
+animation_mixer.add_animation_library("hero_anims", lib)
+animation_mixer.get_animation_library_list()
+```
+
+When reading older documentation that puts methods on `AnimationPlayer` directly, double-check via `mcp__godot__class-info AnimationMixer` — methods may have moved to the base.
+
+#### Editor tool buttons (4.4+)
+
+```gdscript
+@tool
+extends EditorScript
+
+@export_tool_button("Regenerate terrain") var regenerate_btn = _regenerate
+@export_tool_button("Bake lightmaps") var bake_btn = _bake
+
+func _regenerate() -> void:
+    print("Regenerating terrain...")
+    # do work in the editor
+
+func _bake() -> void:
+    print("Baking...")
+```
+
+Each `@export_tool_button` shows a clickable button in the inspector that fires the bound callable. Requires `@tool` annotation at the top of the script.
 
 ### Async/Await (Replaces Yield)
 ```gdscript

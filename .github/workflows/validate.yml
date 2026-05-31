@@ -1,0 +1,87 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Manifests + skill frontmatter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate JSON manifests
+        run: |
+          set -e
+          for f in .claude-plugin/marketplace.json .claude-plugin/plugin.json; do
+            echo "→ $f"
+            python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f"
+          done
+          echo "✓ Both manifests parsed as valid JSON"
+
+      - name: Verify version coherence
+        run: |
+          set -e
+          plugin_v=$(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['version'])")
+          market_v=$(python3 -c "import json; print(json.load(open('.claude-plugin/marketplace.json'))['plugins'][0]['version'])")
+          if [ "$plugin_v" != "$market_v" ]; then
+            echo "::error::Version mismatch: plugin.json=$plugin_v, marketplace.json=$market_v"
+            exit 1
+          fi
+          echo "✓ Versions match: $plugin_v"
+
+      - name: Verify every SKILL.md has frontmatter with name + description
+        run: |
+          set -e
+          fail=0
+          for f in skills/*/SKILL.md; do
+            echo "→ $f"
+            # First line must be ---
+            first=$(head -n 1 "$f")
+            if [ "$first" != "---" ]; then
+              echo "::error file=$f::Missing YAML frontmatter (expected '---' on line 1, got '$first')"
+              fail=1
+              continue
+            fi
+            # name: ... and description: ... must appear before the closing ---
+            if ! awk '/^---$/{c++; if(c==2)exit} c==1' "$f" | grep -q '^name:'; then
+              echo "::error file=$f::Missing 'name:' field in frontmatter"
+              fail=1
+            fi
+            if ! awk '/^---$/{c++; if(c==2)exit} c==1' "$f" | grep -q '^description:'; then
+              echo "::error file=$f::Missing 'description:' field in frontmatter"
+              fail=1
+            fi
+          done
+          [ $fail -eq 0 ] && echo "✓ All SKILL.md files have valid frontmatter"
+          exit $fail
+
+      - name: Verify skill directory layout
+        run: |
+          set -e
+          for dir in skills/*/; do
+            if [ ! -f "${dir}SKILL.md" ]; then
+              echo "::error::Skill directory $dir is missing SKILL.md"
+              exit 1
+            fi
+          done
+          echo "✓ Every skills/*/ contains a SKILL.md"
+
+      - name: Verify no upstream tool-name regressions
+        run: |
+          # Skills must reference mcp__godot__* (GoPeak), not godot_* (Coding-Solo's older namespace).
+          # Anti-pattern documentation that intentionally cites old tool names is allowed
+          # if the line carries an explicit "do not use" marker.
+          legacy='\bgodot_connect\b|\bgodot_editor_get_scene_tree\b|\bgodot_runtime_|\bgodot_editor_add_node\b'
+          ok_marker="Don't call|anti-pattern|those are from a different MCP|legacy"
+
+          matches=$(grep -rEn "$legacy" skills/ | grep -Ev "$ok_marker" || true)
+          if [ -n "$matches" ]; then
+            echo "::error::Found references to legacy godot-mcp (Coding-Solo) tool names. Use mcp__godot__* (GoPeak)."
+            echo "$matches"
+            exit 1
+          fi
+          echo "✓ No regressions to old tool namespace"
