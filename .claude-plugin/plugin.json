@@ -1,0 +1,14 @@
+{
+  "name": "godot-gopeak-skills",
+  "version": "1.0.0",
+  "description": "Claude Code skills for Godot 4.x game development, adapted for GoPeak MCP",
+  "author": {
+    "name": "Ivan Skripkin",
+    "email": "7723540@gmail.com"
+  },
+  "repository": "https://github.com/idealgolf/godot-gopeak-skills",
+  "homepage": "https://github.com/idealgolf/godot-gopeak-skills",
+  "license": "MIT",
+  "keywords": ["godot", "gamedev", "gdscript", "gopeak", "mcp", "claude-code"],
+  "skills": "./skills/"
+}

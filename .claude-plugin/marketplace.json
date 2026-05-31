@@ -1,0 +1,16 @@
+{
+  "name": "godot-gopeak-skills",
+  "description": "Godot 4.x knowledge for Claude Code with GoPeak MCP integration",
+  "owner": {
+    "name": "Ivan Skripkin",
+    "email": "7723540@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "godot-gopeak-skills",
+      "source": "./",
+      "description": "GDScript patterns, scene design, shaders, GoPeak workflow",
+      "version": "1.0.0"
+    }
+  ]
+}
