@@ -22,19 +22,74 @@ func calculate_damage(base: int, multiplier: float) -> int:
 ```
 
 ### Annotations
-```gdscript
-@export var speed: float = 200.0           # Visible in inspector
-@export_range(0, 100) var health: int = 50 # With range slider
-@export_enum("Easy", "Medium", "Hard") var difficulty: int = 1
-@export_file("*.tscn") var scene_path: String
-@export_node_path("Sprite2D") var sprite_path: NodePath
 
-@onready var sprite: Sprite2D = $Sprite2D  # Initialized when ready
+```gdscript
+# Basic export
+@export var speed: float = 200.0                          # Visible in inspector
+@export_range(0, 100) var health: int = 50                # Numeric slider
+@export_range(0.0, 1.0, 0.01) var opacity: float = 1.0    # Min, max, step
+@export_enum("Easy", "Medium", "Hard") var difficulty: int = 1
+@export_multiline var dialogue: String                    # Multi-line text editor
+
+# File/dir pickers
+@export_file("*.tscn") var scene_path: String              # Project-relative
+@export_file("*.png", "*.jpg") var image_path: String      # Multiple extensions
+@export_global_file("*.json") var save_path: String        # Absolute path
+@export_dir var folder: String                             # Project-relative dir
+@export_global_dir var external_dir: String
+
+# Node and resource pickers
+@export_node_path("Sprite2D") var sprite_path: NodePath
+@export_node_path("Sprite2D", "AnimatedSprite2D") var sprite_path2: NodePath  # Multiple types
+
+# Colors
+@export_color_no_alpha var tint: Color
+
+# Flag bitmasks
+@export_flags("Fire", "Water", "Earth") var elements: int                          # Custom flags
+@export_flags_2d_physics var enemy_physics_layers: int                             # Physics layers (2D)
+@export_flags_3d_physics var enemy_physics_layers_3d: int
+@export_flags_2d_render var visibility_layers: int                                 # Render layers (2D)
+@export_flags_3d_render var visibility_layers_3d: int
+@export_flags_2d_navigation var nav_layers: int
+@export_flags_3d_navigation var nav_layers_3d: int
+
+# Easing curve picker
+@export_exp_easing("attenuation") var ease_curve: float = 1.0
+
+# UI hints
+@export_placeholder("Enter name...") var player_name: String                       # Placeholder text in input
+@export_custom(PROPERTY_HINT_ENUM, "Red,Green,Blue") var custom: int               # Bespoke hint
+
+# Inspector buttons (Godot 4.4+)
+@export_tool_button("Reload Data") var reload_action = _reload                     # Calls _reload() when clicked
+
+# Storage modifiers
+@export_storage var hidden_state: int                                              # Persisted but not shown in inspector
+
+# Inspector grouping
+@export_group("Movement", "move_")    # Groups subsequent @export with "move_" prefix
+@export var move_speed: float = 6.0
+@export var move_jump: float = 7.5
+@export_subgroup("Dodge", "dodge_")
+@export var dodge_impulse: float = 10.0
+@export_category("Debug")              # New top-level category in inspector
+@export var debug_print: bool = false
+
+# Lifecycle and metadata
+@onready var sprite: Sprite2D = $Sprite2D  # Resolved when _ready() fires
 @onready var collision: CollisionShape2D = $CollisionShape2D
 
-@tool  # Runs in editor
-class_name MyClass  # Global class registration
+@tool         # Script runs in the editor (use carefully — avoid expensive work)
+@icon("res://icons/my_class.png")  # Inspector icon for this class
+class_name MyClass  # Global class registration (must be at top, after extends)
 ```
+
+**Notes (4.x specifics):**
+- `@export_storage` (4.0+) — value is persisted on the resource but hidden from the inspector.
+- `@export_tool_button` (4.4+) — clickable button in inspector that calls the bound callable; pair with `@tool` for editor scripts.
+- `@export_custom` (4.0+) — escape hatch when none of the standard hints fit.
+- `@export_group` / `@export_subgroup` / `@export_category` — collapse related exports in the inspector. Optional second argument is a prefix that subsequent properties must share.
 
 ### Signals (Godot 4.x Style)
 ```gdscript

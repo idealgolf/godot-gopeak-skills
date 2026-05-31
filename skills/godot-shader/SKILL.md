@@ -362,6 +362,17 @@ void fragment() {
 
 ## Particle Shaders
 
+Godot 4 particle shaders define `start()` (runs at emit) and `process()` (runs each frame). Key builtins:
+
+- `NUMBER` (uint, in): per-particle index — useful for deterministic per-particle randomness.
+- `RANDOM_SEED` (uint, in): per-emitter seed; combine with `NUMBER` for stable random.
+- `TIME` (float, in): global shader time in seconds.
+- `START_TIME` (float, in): time at which the particle was emitted.
+- `LIFETIME` (float, in): total particle lifetime **in seconds** (NOT normalized).
+- `DELTA` (float, in): frame delta time.
+- `VELOCITY`, `COLOR`, `TRANSFORM` (inout): mutable particle state.
+- `CUSTOM` (vec4, inout): free per-particle storage (often used for age/state).
+
 ```glsl
 shader_type particles;
 
@@ -369,7 +380,9 @@ uniform float spread : hint_range(0.0, 180.0) = 45.0;
 uniform float initial_speed : hint_range(0.0, 100.0) = 10.0;
 
 void start() {
-    float angle = radians(spread) * (RANDOM.x - 0.5);
+    // Deterministic per-particle angle derived from NUMBER (no `RANDOM.x` builtin in 4.x)
+    float seed = fract(float(NUMBER) * 0.6180339887);  // golden ratio for distribution
+    float angle = (seed - 0.5) * radians(spread);
     vec3 direction = vec3(sin(angle), cos(angle), 0.0);
     VELOCITY = direction * initial_speed;
 }
@@ -378,14 +391,23 @@ void process() {
     // Apply gravity
     VELOCITY.y -= 9.8 * DELTA;
 
-    // Fade out
-    COLOR.a = 1.0 - LIFETIME;
+    // LIFETIME is total particle lifetime in seconds — compute normalized progress 0..1
+    float life_progress = clamp((TIME - START_TIME) / LIFETIME, 0.0, 1.0);
 
-    // Scale down
-    TRANSFORM[0].x = 1.0 - LIFETIME * 0.5;
-    TRANSFORM[1].y = 1.0 - LIFETIME * 0.5;
+    // Fade out linearly across the life
+    COLOR.a = 1.0 - life_progress;
+
+    // Shrink with age (0% age → 100% scale, 100% age → 50% scale)
+    float scale = 1.0 - life_progress * 0.5;
+    TRANSFORM[0].x = scale;
+    TRANSFORM[1].y = scale;
 }
 ```
+
+**Common gotchas:**
+- `LIFETIME` is NOT `0..1` — it's seconds. Always normalize with `(TIME - START_TIME) / LIFETIME` for progress.
+- There is no `RANDOM` or `RANDOM.x` builtin in 4.x particle shaders. Use `NUMBER` + math, or combine with `RANDOM_SEED` for emitter-scoped randomness.
+- For arbitrary per-particle floats, store them in `CUSTOM` during `start()` and read in `process()`.
 
 ## Tips for AI Shader Generation
 

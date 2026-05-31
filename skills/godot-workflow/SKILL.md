@@ -189,6 +189,6 @@ If the user is talking about "the scene I just opened in Godot", treat the conne
 
 ## When in doubt
 
-- `mcp__godot__editor-version` — confirms which Godot you're targeting (4.3 vs 4.6 matters for UID, AnimationMixer, TileMapLayer, etc.).
+- `mcp__godot__editor-version` — confirms which Godot you're targeting. Version drift matters: `AnimationMixer` (4.2+), `TileMapLayer` / `Parallax2D` (4.3+), `.uid` for scripts (4.4+), `@export_tool_button` (4.4+), Jolt as default 3D physics (4.6+).
 - `mcp__godot__tool-catalog` with no query — lists everything available.
 - `Read` the file directly — sometimes the simplest answer.

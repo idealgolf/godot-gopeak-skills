@@ -124,7 +124,7 @@ Item (Area2D)
 ### Level/World
 ```
 Level (Node2D)
-├── TileMapLayer (or TileMap for older)
+├── TileMapLayer            (preferred in 4.3+; TileMap is deprecated)
 ├── Entities (Node2D)
 │   ├── Player
 │   ├── Enemies (Node2D)
@@ -133,11 +133,12 @@ Level (Node2D)
 │   └── Items (Node2D)
 ├── NavigationRegion2D
 │   └── (navigation polygon)
-├── ParallaxBackground
-│   └── ParallaxLayer
-│       └── Sprite2D
+├── Parallax2D              (preferred in 4.3+; replaces ParallaxBackground/ParallaxLayer pair)
+│   └── Sprite2D
 └── Camera2D (level bounds)
 ```
+
+**Note (Godot 4.3+):** `TileMap` is deprecated — split scenes into one `TileMapLayer` per layer for better authoring and runtime control. `Parallax2D` is a single node that replaces the old `ParallaxBackground` → `ParallaxLayer` pair; if you're maintaining a pre-4.3 project, the old pair still works.
 
 ### Dialogue System
 ```
@@ -167,7 +168,8 @@ DialogueManager (Node)
 |------|----------|
 | `Sprite2D` | Static images |
 | `AnimatedSprite2D` | Frame-based animations |
-| `TileMapLayer` | Level geometry, backgrounds |
+| `TileMapLayer` | Level geometry, backgrounds (replaces deprecated `TileMap` in 4.3+) |
+| `Parallax2D` | Scrolling backgrounds (replaces `ParallaxBackground`/`ParallaxLayer` in 4.3+) |
 | `Line2D` | Trails, lasers, drawing |
 | `Polygon2D` | Custom shapes |
 | `CPUParticles2D` | Effects (compatible) |

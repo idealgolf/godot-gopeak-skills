@@ -7,6 +7,38 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] — 2026-05-22
+
+Currency patch — corrects content drift discovered via a Godot 4.6 documentation
+audit. No new features; no breaking changes.
+
+### Fixed
+
+- **godot-shader / Particle Shaders** — rewrote the example. The previous
+  version referenced a non-existent `RANDOM.x` builtin and treated `LIFETIME`
+  as a normalized 0..1 value (it is total particle lifetime in seconds in
+  Godot 4.x). New example uses `NUMBER`-derived deterministic randomness
+  and computes `life_progress = (TIME - START_TIME) / LIFETIME`. Added a
+  builtins reference table and gotchas note.
+- **godot-scene-design / Level/World hierarchy** — replaced the deprecated
+  `ParallaxBackground` → `ParallaxLayer` pair with `Parallax2D` (recommended
+  in Godot 4.3+). Removed the "or TileMap for older" hint — `TileMap` is
+  deprecated in favour of `TileMapLayer`.
+- **godot-scene-design / 2D Visual Nodes table** — added `Parallax2D` and
+  annotated `TileMapLayer` as the 4.3+ replacement for `TileMap`.
+- **godot-workflow** — corrected version annotation for `AnimationMixer`
+  (4.2, not 4.3); expanded the version-drift note to cover `TileMapLayer`,
+  `Parallax2D`, `.uid` files, `@export_tool_button`, and Jolt-as-default.
+
+### Changed
+
+- **godot-code-gen / Annotations** — extended the `@export_*` reference to
+  cover all variants supported in 4.6: `@export_multiline`,
+  `@export_global_file/dir`, `@export_flags_2d/3d_physics/render/navigation`,
+  `@export_exp_easing`, `@export_placeholder`, `@export_custom`,
+  `@export_tool_button` (4.4+), `@export_storage`, `@export_color_no_alpha`,
+  `@export_group/subgroup/category`. Added per-variant explanations.
+
 ## [1.0.0] — 2026-05-22
 
 ### Added

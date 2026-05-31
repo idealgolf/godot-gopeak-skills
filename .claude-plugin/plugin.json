@@ -1,6 +1,6 @@
 {
   "name": "godot-gopeak-skills",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Claude Code skills for Godot 4.x game development, adapted for GoPeak MCP",
   "author": {
     "name": "Ivan Skripkin",
